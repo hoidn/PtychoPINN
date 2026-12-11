@@ -18,7 +18,7 @@ dependencies = [
     "jupyter",
     "matplotlib",
     "mlflow",
-    "neuraloperator",
+    "neuraloperator==2.0.0",  # the neuralop_uno adapter requires exactly this release
     "numba",
     "numpy",
     "opencv-python",
@@ -30,7 +30,7 @@ dependencies = [
     "scikit-image",
     "scikit-learn",
     "scipy",
-    "tensorflow>=2.13.0",
+    "tensorflow>=2.13.0,<2.20",  # 2.20 aborts when imported before triton, the compiler package of CUDA torch
     "tensorflow-datasets",
     "tensorflow-hub",
     "tensorflow-metadata",
