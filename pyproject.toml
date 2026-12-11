@@ -26,7 +26,7 @@ dependencies = [
     "pandas-datareader",
     "pathos",
     "pydantic>=2.12,<3",
-    "lightning",
+    "lightning<2.6",  # 2.6 rewrites last.ckpt only with a top-k save (test_serving_checkpoint_selection)
     "scikit-image",
     "scikit-learn",
     "scipy",

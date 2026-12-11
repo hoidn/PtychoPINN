@@ -5,7 +5,7 @@ torch
 tensorflow-cpu
 tensorflow-probability
 tensordict
-lightning
+lightning<2.6
 torchmetrics
 mlflow
 numpy
