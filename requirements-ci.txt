@@ -2,7 +2,7 @@
 # swapped out. Torch must be installed from the CPU index BEFORE this file
 # (see .github/workflows/tests.yml) or pip will pull the CUDA build.
 torch
-tensorflow-cpu
+tensorflow-cpu>=2.13.0,<2.20
 tensorflow-probability
 tensordict
 lightning<2.6
@@ -26,7 +26,7 @@ ujson
 # (path=...) hookimpl signature; pytest 8 removed it. Pin to match.
 pytest<8
 # tensorflow-probability with TF>=2.16 imports Keras 2 via the tf-keras shim
-tf-keras
+tf-keras<2.20
 # neuralop_uno generator tests (tests/torch/test_neuralop_uno_generator.py); adapter requires exactly 2.0.0
 neuraloperator==2.0.0
 # notebook-construction check in tests/torch/test_lightning_service_seams.py runs python -m IPython
