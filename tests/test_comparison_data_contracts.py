@@ -43,6 +43,6 @@ def test_reassemble_patches_layer_handles_more_than_one_batch():
         gridsize=2,
     )([patches, positions])
 
-    assert result.shape == (1, 20, 20, 1)
+    assert result.shape == (17, 20, 20, 1)
     assert bool(tf.reduce_all(tf.math.is_finite(tf.math.real(result))))
     assert bool(tf.reduce_all(tf.math.is_finite(tf.math.imag(result))))
