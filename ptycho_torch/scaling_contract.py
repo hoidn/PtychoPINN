@@ -625,11 +625,15 @@ def rescale_amplitude_to_nphotons(
     if not math.isfinite(scale) or scale <= 0:
         raise ValueError("derived scale must be positive and finite")
 
+    # Scale in each array's own precision, so overflow and underflow show there (NumPy 2 would
+    # otherwise promote a float32 array times the float64 scale to float64).
     with np.errstate(over="ignore", invalid="ignore"):
-        intensity = np.square(scale * amplitude)
-        scaled_probe = scale * probe
+        intensity = np.square(np.multiply(amplitude, scale, dtype=amplitude.dtype))
+        scaled_probe = np.multiply(probe, scale, dtype=probe.dtype)
         scaled_simulated = (
-            None if probe_simulated is None else scale * probe_simulated
+            None
+            if probe_simulated is None
+            else np.multiply(probe_simulated, scale, dtype=probe_simulated.dtype)
         )
     if (
         not np.isfinite(intensity).all()
