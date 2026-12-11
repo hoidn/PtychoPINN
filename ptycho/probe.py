@@ -7,10 +7,14 @@ Example:
     probe = get_default_probe(N=64, fmt='tf')  # Default disk probe
     set_probe_guess(X_train=data, probe_guess=exp_probe)  # From data
 """
+import logging
+
 import tensorflow as tf
 import numpy as np
 from . import fourier as f
 from . import params
+
+logger = logging.getLogger(__name__)
 
 def get_lowpass_filter(scale, N):
     return f.lowpass_g(scale, np.ones(N), sym=True)
@@ -50,6 +54,13 @@ def get_probe_mask(N):
     return tf.convert_to_tensor(probe_mask, tf.complex64)
 
 def set_probe(probe):
+    """Store the probe in ``params.cfg['probe']``, rescaled.
+
+    The stored probe is ``probe / (probe_scale * mean|mask * probe|)``, not the
+    array passed in (x 1.089 for the default probe at ``probe_scale = 10``).
+    The model illuminates with the stored probe, so data it is trained on must
+    be simulated with the stored probe too. The factor is logged at INFO.
+    """
     assert len(probe.shape) == 3 or len(probe.shape) == 4
     assert probe.shape[0] == probe.shape[1]
     assert probe.shape[-1] == 1
@@ -63,9 +74,16 @@ def set_probe(probe):
     probe_scale = params.get('probe_scale')
     tamped_probe = mask * probe
     norm = float(probe_scale * tf.reduce_mean(tf.math.abs(tamped_probe)))
+    logger.info("set_probe: stored probe = supplied probe x %.4f "
+                "(1 / (probe_scale x mean|mask x probe|))", 1 / norm)
     params.set('probe', probe / norm)
 
 def set_probe_guess(X_train = None, probe_guess = None):
+    """Store a probe guess through ``set_probe``, which rescales it (see there).
+
+    ``probe_guess`` is used when given, else a Gaussian estimated from
+    ``X_train``. Returns the guess before rescaling.
+    """
     N = params.get('N')
     if probe_guess is None:
         mu = 0.

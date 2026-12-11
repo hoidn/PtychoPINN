@@ -159,6 +159,10 @@ class PadReconstructionLayer(layers.Layer):
         return super().get_config()
 
 
+# Patch count no training batch reaches (int32 range); see ReassemblePatchesLayer.call.
+PER_GROUP_BATCH_SIZE = 2**30
+
+
 @tf.keras.utils.register_keras_serializable(package='ptycho')
 class ReassemblePatchesLayer(layers.Layer):
     """Reassemble patches into full object.
@@ -186,12 +190,11 @@ class ReassemblePatchesLayer(layers.Layer):
         from . import tf_helper as hh
         patches, positions = inputs
 
-        # Always use batched reassembly with a conservative batch size
-        # This handles Translation layer shape variations robustly
-        # The batched function automatically falls back to non-batched mode for small inputs
-        batch_size = 64
+        # The batched function returns one canvas per group only below batch_size patches;
+        # at or above it, it sums the whole batch onto a single canvas (whole-object stitching).
+        # This layer always needs the per-group result, so the threshold is set out of reach.
         fn_reassemble = hh.mk_reassemble_position_batched_real(
-            positions, batch_size=batch_size, padded_size=self.padded_size, N=self.N,
+            positions, batch_size=PER_GROUP_BATCH_SIZE, padded_size=self.padded_size, N=self.N,
             gridsize=self.gridsize
         )
 

@@ -147,11 +147,13 @@ def test_rescale_amplitude_to_nphotons_matches_complete_acquisition_formula(
             dtype=np.float64,
         )
     )
-    np.testing.assert_array_equal(intensity, (expected_scale * amplitude) ** 2)
-    np.testing.assert_array_equal(scaled_probe, expected_scale * probe)
+    # Arithmetic in the inputs' precision: the scale is applied as float32 under NumPy 1 and 2.
+    scale = np.float32(expected_scale)
+    np.testing.assert_array_equal(intensity, (scale * amplitude) ** 2)
+    np.testing.assert_array_equal(scaled_probe, scale * probe)
     np.testing.assert_array_equal(
         scaled_simulated,
-        expected_scale * probe_simulated,
+        scale * probe_simulated,
     )
     np.testing.assert_allclose(
         np.mean(np.sum(intensity, axis=(-2, -1), dtype=np.float64)),

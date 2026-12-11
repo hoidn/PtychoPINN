@@ -5,7 +5,7 @@ torch
 tensorflow-cpu
 tensorflow-probability
 tensordict
-lightning
+lightning<2.6
 torchmetrics
 mlflow
 numpy
@@ -29,3 +29,5 @@ pytest<8
 tf-keras
 # neuralop_uno generator tests (tests/torch/test_neuralop_uno_generator.py); adapter requires exactly 2.0.0
 neuraloperator==2.0.0
+# notebook-construction check in tests/torch/test_lightning_service_seams.py runs python -m IPython
+ipython

@@ -858,6 +858,9 @@ class _LoggingSubset(torch.utils.data.Subset):
         self.requests.append(index)
         return super().__getitem__(index)
 
+    def __getitems__(self, indices):   # newer PyTorch requires the batched form beside __getitem__
+        return [self[index] for index in indices]
+
 
 def test_dose_closure_preserves_nested_subset_membership_and_multiplicity(
 ):
