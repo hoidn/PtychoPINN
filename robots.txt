@@ -1,0 +1,6 @@
+# Serve at /robots.txt on a dedicated project host.
+# GitHub controls github.com/robots.txt independently.
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+Disallow: /
